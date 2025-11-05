@@ -1,0 +1,32 @@
+:root {
+  /* Brand & Primary */
+  --primary-color: #28C76F;       /* main green */
+  --primary-dark: #20A95E;        /* pressed or hover green */
+
+  /* Backgrounds */
+  --background-light: #FFFFFF;    /* screen backgrounds */
+  --background-muted: #F5F5F5;    /* cards, inputs, subtle boxes */
+  --border-color: #E0E0E0;        /* dividers and outlines */
+
+  /* Text */
+  --text-dark: #212121;           /* titles, main text */
+  --text-muted: #757575;          /* secondary info */
+  --text-light: #FFFFFF;          /* text on dark/green backgrounds */
+
+  /* Priority & Tags */
+  --priority-high: #F44336;       /* red */
+  --priority-medium: #FFD54F;     /* yellow */
+  --priority-low: #28C76F;        /* green */
+  --tag-work: #FFD54F;
+  --tag-personal: #28C76F;
+  --tag-urgent: #F44336;
+
+  /* Buttons */
+  --button-primary-bg: var(--primary-color);
+  --button-primary-text: var(--text-light);
+  --button-secondary-bg: var(--background-muted);
+  --button-secondary-text: var(--text-dark);
+
+  /* Misc */
+  --accent-blue: #2196F3;         /* optional links or info text */
+}

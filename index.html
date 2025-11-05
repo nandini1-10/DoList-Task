@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DoList Task - Smart To-Do List</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="manifest" href="manifest.json">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            /* Brand & Primary */
+            --primary-color: #28C76F;       /* main green */
+            --primary-dark: #20A95E;        /* pressed or hover green */
+
+            /* Backgrounds */
+            --background-light: #FFFFFF;    /* screen backgrounds */
+            --background-muted: #F5F5F5;    /* cards, inputs, subtle boxes */
+            --border-color: #E0E0E0;        /* dividers and outlines */
+
+            /* Text */
+            --text-dark: #212121;           /* titles, main text */
+            --text-muted: #757575;          /* secondary info */
+            --text-light: #FFFFFF;          /* text on dark/green backgrounds */
+
+            /* Priority & Tags */
+            --priority-high: #F44336;       /* red */
+            --priority-medium: #FFD54F;     /* yellow */
+            --priority-low: #28C76F;        /* green */
+            --tag-work: #FFD54F;
+            --tag-personal: #28C76F;
+            --tag-urgent: #F44336;
+
+            /* Buttons */
+            --button-primary-bg: var(--primary-color);
+            --button-primary-text: var(--text-light);
+            --button-secondary-bg: var(--background-muted);
+            --button-secondary-text: var(--text-dark);
+
+            /* Misc */
+            --accent-blue: #2196F3;         /* optional links or info text */
+            --shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        body {
+            background-color: var(--background-muted);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background-color: var(--background-light);
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .header {
+            background-color: var(--primary-color);
+            color: var(--text-light);
+            padding: 25px 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .profile-section {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .profile-pic {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-light);
+            font-weight: bold;
+            cursor: pointer;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .header p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 0.9rem;
+        }
+
+        .current-date {
+            margin-top: 10px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: var(--text-light);
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            background-color: rgba(255, 255, 255, 0.2);
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--text-light);
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .quote-section {
+            margin: 15px 0;
+            padding: 15px;
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            text-align: center;
+            border-left: 4px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .quote-text {
+            font-style: italic;
+            color: var(--text-light);
+            margin-bottom: 5px;
+            font-size: 0.95rem;
+        }
+
+        .quote-time {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .input-section {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        #taskInput {
+            padding: 15px;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s;
+            background: var(--background-light);
+            color: var(--text-dark);
+        }
+
+        #taskInput:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(40, 199, 111, 0.2);
+        }
+
+        .category-row, .priority-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .category-select, .priority-select {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 1rem;
+            background: var(--background-light);
+            cursor: pointer;
+            color: var(--text-dark);
+        }
+
+        .category-select:focus, .priority-select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .datetime-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .date-input, .time-input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s;
+            background: var(--background-light);
+            color: var(--text-dark);
+        }
+
+        .date-input:focus, .time-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        #addBtn {
+            background-color: var(--primary-color);
+            color: var(--text-light);
+            border: none;
+            border-radius: 10px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        #addBtn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 15px rgba(40, 199, 111, 0.4);
+            background-color: var(--primary-dark);
+        }
+
+        .filter-section {
+            padding: 0 20px 15px;
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+        }
+
+        .filter-btn {
+            padding: 8px 15px;
+            border: 2px solid var(--border-color);
+            background: var(--background-muted);
+            border-radius: 20px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+            color: var(--text-dark);
+        }
+
+        .filter-btn.active {
+            background-color: var(--primary-color);
+            color: var(--text-light);
+            border-color: var(--primary-color);
+        }
+
+        .tasks-section {
+            padding: 0 20px 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background-color: var(--background-light);
+            border-radius: 10px;
+            margin-bottom: 10px;
+            transition: all 0.3s;
+            animation: fadeIn 0.5s;
+            border-left: 4px solid var(--primary-color);
+            box-shadow: var(--shadow);
+            position: relative;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .task-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        .task-item.completed {
+            opacity: 0.7;
+            background-color: var(--background-muted);
+            border-left-color: var(--priority-low);
+        }
+
+        .task-item.overdue {
+            border-left-color: var(--priority-high);
+        }
+
+        .task-checkbox {
+            margin-right: 15px;
+            width: 20px;
+            height: 20px;
+            accent-color: var(--primary-color);
+        }
+
+        .task-content {
+            flex: 1;
+        }
+
+        .task-text {
+            font-size: 1rem;
+            margin-bottom: 8px;
+            color: var(--text-dark);
+            font-weight: 500;
+        }
+
+        .task-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .task-category, .task-priority {
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .task-category.personal { background-color: var(--tag-personal); color: white; }
+        .task-category.work { background-color: var(--tag-work); color: var(--text-dark); }
+        .task-category.shopping { background-color: var(--accent-blue); color: white; }
+        .task-category.health { background-color: #EF9A9A; color: white; }
+        .task-category.education { background-color: #C5E1A5; color: var(--text-dark); }
+        .task-category.other { background-color: #B0BEC5; color: var(--text-dark); }
+
+        .task-priority.high { background-color: var(--priority-high); color: white; }
+        .task-priority.medium { background-color: var(--priority-medium); color: var(--text-dark); }
+        .task-priority.low { background-color: var(--priority-low); color: white; }
+
+        .task-datetime {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .datetime-tooltip {
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--text-dark);
+            color: var(--text-light);
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.7rem;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            z-index: 1000;
+        }
+
+        .task-datetime:hover .datetime-tooltip {
+            opacity: 1;
+        }
+
+        .task-item.completed .task-text {
+            text-decoration: line-through;
+            color: var(--text-muted);
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .task-actions button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .edit-btn {
+            color: var(--text-muted);
+        }
+
+        .edit-btn:hover {
+            background-color: rgba(40, 199, 111, 0.1);
+            color: var(--primary-color);
+        }
+
+        .delete-btn {
+            color: var(--text-muted);
+        }
+
+        .delete-btn:hover {
+            background-color: rgba(244, 67, 54, 0.1);
+            color: var(--priority-high);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        .edit-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .edit-modal-content {
+            background-color: var(--background-light);
+            padding: 25px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 450px;
+            box-shadow: var(--shadow);
+        }
+
+        .edit-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .edit-header h2 {
+            color: var(--text-dark);
+        }
+
+        .close-edit {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        .edit-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .edit-input {
+            padding: 12px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            background: var(--background-light);
+            color: var(--text-dark);
+        }
+
+        .edit-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .edit-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .edit-select {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            background: var(--background-light);
+            color: var(--text-dark);
+            cursor: pointer;
+        }
+
+        .edit-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .save-btn, .cancel-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .save-btn {
+            background-color: var(--primary-color);
+            color: var(--text-light);
+        }
+
+        .save-btn:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .cancel-btn {
+            background-color: var(--background-muted);
+            color: var(--text-dark);
+        }
+
+        .cancel-btn:hover {
+            background-color: var(--border-color);
+        }
+
+        .footer {
+            padding: 15px 20px;
+            background-color: var(--background-muted);
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .datetime-row, .edit-row {
+                flex-direction: column;
+            }
+            
+            .category-row, .priority-row {
+                flex-direction: column;
+            }
+            
+            .quote-text {
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (min-width: 768px) and (max-width: 1024px) {
+            .container {
+                max-width: 700px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .input-section {
+                padding: 25px;
+            }
+            
+            .tasks-section {
+                max-height: 500px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="profile-section">
+                <div class="profile-pic" id="profilePic">
+                    <i class="fas fa-user"></i>
+                </div>
+            </div>
+            <h1><i class="fas fa-tasks"></i> DoList Task</h1>
+            <p>Organize your day, achieve your goals</p>
+            <div class="current-date" id="currentDate">Loading...</div>
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-value" id="totalTasks">0</div>
+                    <div class="stat-label">Total</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="completedTasks">0</div>
+                    <div class="stat-label">Done</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="pendingTasks">0</div>
+                    <div class="stat-label">Pending</div>
+                </div>
+            </div>
+            
+            <!-- Inspirational Quote Section -->
+            <div class="quote-section" id="quoteSection">
+                <div class="quote-text" id="quoteText">Loading your daily inspiration...</div>
+                <div class="quote-time" id="quoteTime">
+                    <i class="far fa-clock"></i> <span id="quoteTimeLabel">Morning</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="input-section">
+            <input type="text" id="taskInput" placeholder="Add a new task...">
+            
+            <div class="category-row">
+                <select id="taskCategory" class="category-select">
+                    <option value="personal">📝 Personal</option>
+                    <option value="work">💼 Work</option>
+                    <option value="shopping">🛒 Shopping</option>
+                    <option value="health">🏥 Health</option>
+                    <option value="education">📚 Education</option>
+                    <option value="other">🔮 Other</option>
+                </select>
+            </div>
+
+            <div class="priority-row">
+                <select id="taskPriority" class="priority-select">
+                    <option value="low">📉 Low Priority</option>
+                    <option value="medium">📊 Medium Priority</option>
+                    <option value="high">📈 High Priority</option>
+                </select>
+            </div>
+            
+            <div class="datetime-row">
+                <input type="date" id="taskDate" class="date-input">
+                <input type="time" id="taskTime" class="time-input">
+            </div>
+            
+            <button id="addBtn"><i class="fas fa-plus"></i> Add Task</button>
+        </div>
+        
+        <div class="filter-section">
+            <button class="filter-btn active" data-filter="all">All Tasks</button>
+            <button class="filter-btn" data-filter="today">Today</button>
+            <button class="filter-btn" data-filter="pending">Pending</button>
+            <button class="filter-btn" data-filter="completed">Completed</button>
+            <button class="filter-btn" data-filter="overdue">Overdue</button>
+            <button class="filter-btn" data-filter="high">High Priority</button>
+        </div>
+        
+        <div class="tasks-section" id="tasksContainer">
+            <div class="empty-state" id="emptyState">
+                <i class="fas fa-clipboard-list"></i>
+                <h3>No tasks yet</h3>
+                <p>Add a task to get started!</p>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>DoList Task &copy; 2023 - Stay Productive!</p>
+        </div>
+    </div>
+
+    <!-- Edit Task Modal -->
+    <div class="edit-modal" id="editModal">
+        <div class="edit-modal-content">
+            <div class="edit-header">
+                <h2>Edit Task</h2>
+                <button class="close-edit" id="closeEdit">&times;</button>
+            </div>
+            <div class="edit-form">
+                <input type="text" id="editTaskInput" class="edit-input" placeholder="Task description">
+                
+                <div class="edit-row">
+                    <select id="editTaskCategory" class="edit-select">
+                        <option value="personal">📝 Personal</option>
+                        <option value="work">💼 Work</option>
+                        <option value="shopping">🛒 Shopping</option>
+                        <option value="health">🏥 Health</option>
+                        <option value="education">📚 Education</option>
+                        <option value="other">🔮 Other</option>
+                    </select>
+                    
+                    <select id="editTaskPriority" class="edit-select">
+                        <option value="low">📉 Low</option>
+                        <option value="medium">📊 Medium</option>
+                        <option value="high">📈 High</option>
+                    </select>
+                </div>
+                
+                <div class="edit-row">
+                    <input type="date" id="editTaskDate" class="edit-input">
+                    <input type="time" id="editTaskTime" class="edit-input">
+                </div>
+                
+                <div class="edit-actions">
+                    <button class="cancel-btn" id="cancelEdit">Cancel</button>
+                    <button class="save-btn" id="saveEdit">Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const taskInput = document.getElementById('taskInput');
+        const taskCategory = document.getElementById('taskCategory');
+        const taskPriority = document.getElementById('taskPriority');
+        const taskDate = document.getElementById('taskDate');
+        const taskTime = document.getElementById('taskTime');
+        const addBtn = document.getElementById('addBtn');
+        const tasksContainer = document.getElementById('tasksContainer');
+        const emptyState = document.getElementById('emptyState');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const totalTasksEl = document.getElementById('totalTasks');
+        const completedTasksEl = document.getElementById('completedTasks');
+        const pendingTasksEl = document.getElementById('pendingTasks');
+        const currentDateEl = document.getElementById('currentDate');
+        const quoteSection = document.getElementById('quoteSection');
+        const quoteText = document.getElementById('quoteText');
+        const quoteTimeLabel = document.getElementById('quoteTimeLabel');
+        
+        // Edit Modal Elements
+        const editModal = document.getElementById('editModal');
+        const editTaskInput = document.getElementById('editTaskInput');
+        const editTaskCategory = document.getElementById('editTaskCategory');
+        const editTaskPriority = document.getElementById('editTaskPriority');
+        const editTaskDate = document.getElementById('editTaskDate');
+        const editTaskTime = document.getElementById('editTaskTime');
+        const closeEdit = document.getElementById('closeEdit');
+        const cancelEdit = document.getElementById('cancelEdit');
+        const saveEdit = document.getElementById('saveEdit');
+
+        // Set default date to today and time to next hour
+        const today = new Date();
+        const nextHour = new Date(today.getTime() + 60 * 60 * 1000);
+        
+        taskDate.valueAsDate = today;
+        taskTime.value = `${nextHour.getHours().toString().padStart(2, '0')}:${nextHour.getMinutes().toString().padStart(2, '0')}`;
+        
+        // Update current date display
+        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        currentDateEl.textContent = today.toLocaleDateString('en-US', options);
+
+        // App State
+        let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+        let currentFilter = 'all';
+        let currentEditTaskId = null;
+
+        // Service Worker Registration
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(function(registration) {
+                        console.log('Service Worker registered with scope:', registration.scope);
+                    })
+                    .catch(function(error) {
+                        console.log('Service Worker registration failed:', error);
+                    });
+            });
+        }
+
+        // Inspirational Quotes Database
+        const quotes = {
+            morning: [
+                "The secret of getting ahead is getting started. - Mark Twain",
+                "Your time is limited, don't waste it living someone else's life. - Steve Jobs",
+                "The way to get started is to quit talking and begin doing. - Walt Disney",
+                "Don't watch the clock; do what it does. Keep going. - Sam Levenson",
+                "The future depends on what you do today. - Mahatma Gandhi",
+                "Opportunities don't happen. You create them. - Chris Grosser",
+                "It's not about having money. It's about having control over your time. - Naval Ravikant",
+                "The only limit to our realization of tomorrow will be our doubts of today. - Franklin D. Roosevelt",
+                "The best time to plant a tree was 20 years ago. The second best time is now. - Chinese Proverb",
+                "Success is not final, failure is not fatal: it is the courage to continue that counts. - Winston Churchill"
+            ],
+            evening: [
+                "The greatest glory in living lies not in never falling, but in rising every time we fall. - Nelson Mandela",
+                "Life is what happens to you while you're busy making other plans. - John Lennon",
+                "The purpose of our lives is to be happy. - Dalai Lama",
+                "Life is either a daring adventure or nothing at all. - Helen Keller",
+                "Many of life's failures are people who did not realize how close they were to success when they gave up. - Thomas A. Edison",
+                "If you want to live a happy life, tie it to a goal, not to people or things. - Albert Einstein",
+                "Money is only a tool. It will take you wherever you wish, but it will not replace you as the driver. - Ayn Rand",
+                "Formal education will make you a living; self-education will make you a fortune. - Jim Rohn",
+                "The more you learn, the more you earn. - Warren Buffett",
+                "Don't stay in bed unless you can make money in bed. - George Burns"
+            ],
+            night: [
+                "The way to love anything is to realize that it might be lost. - G.K. Chesterton",
+                "In the end, it's not the years in your life that count. It's the life in your years. - Abraham Lincoln",
+                "Life is really simple, but we insist on making it complicated. - Confucius",
+                "The good life is one inspired by love and guided by knowledge. - Bertrand Russell",
+                "The biggest adventure you can take is to live the life of your dreams. - Oprah Winfrey",
+                "True friendship comes when the silence between two people is comfortable. - David Tyson",
+                "A real friend is one who walks in when the rest of the world walks out. - Walter Winchell",
+                "Friendship is the only cement that will ever hold the world together. - Woodrow Wilson",
+                "The most important thing in life is to learn how to give out love, and to let it come in. - Morrie Schwartz",
+                "At the end of the day, let there be no excuses, no explanations, no regrets. - Steve Maraboli"
+            ]
+        };
+
+        // Initialize the app
+        function init() {
+            renderTasks();
+            updateStats();
+            updateQuote();
+            
+            // Event Listeners
+            addBtn.addEventListener('click', addTask);
+            taskInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') addTask();
+            });
+            
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    filterBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentFilter = btn.dataset.filter;
+                    renderTasks();
+                });
+            });
+
+            // Edit Modal Events
+            closeEdit.addEventListener('click', closeEditModal);
+            cancelEdit.addEventListener('click', closeEditModal);
+            saveEdit.addEventListener('click', saveTaskEdit);
+
+            // Close modal when clicking outside
+            window.addEventListener('click', (e) => {
+                if (e.target === editModal) {
+                    closeEditModal();
+                }
+            });
+
+            // Update quote every hour
+            setInterval(updateQuote, 60 * 60 * 1000);
+        }
+
+        // Update inspirational quote based on time of day
+        function updateQuote() {
+            const now = new Date();
+            const hour = now.getHours();
+            let timeOfDay, quoteArray;
+            
+            // Determine time of day
+            if (hour >= 5 && hour < 12) {
+                timeOfDay = 'morning';
+                quoteTimeLabel.textContent = 'Morning Inspiration';
+            } else if (hour >= 12 && hour < 18) {
+                timeOfDay = 'evening';
+                quoteTimeLabel.textContent = 'Afternoon Reflection';
+            } else {
+                timeOfDay = 'night';
+                quoteTimeLabel.textContent = 'Evening Wisdom';
+            }
+            
+            // Get today's date as a seed for consistent daily quotes
+            const dateStr = now.toDateString();
+            const seed = dateStr.split('').reduce((a, b) => {
+                a = ((a << 5) - a) + b.charCodeAt(0);
+                return a & a;
+            }, 0);
+            
+            // Select quote based on seed to ensure consistency throughout the day
+            quoteArray = quotes[timeOfDay];
+            const quoteIndex = Math.abs(seed) % quoteArray.length;
+            quoteText.textContent = quoteArray[quoteIndex];
+            
+            // Add subtle animation
+            quoteSection.style.animation = 'none';
+            setTimeout(() => {
+                quoteSection.style.animation = 'fadeIn 0.5s';
+            }, 10);
+        }
+
+        // Add a new task
+        function addTask() {
+            const text = taskInput.value.trim();
+            if (text === '') {
+                alert('Please enter a task!');
+                return;
+            }
+            
+            const category = taskCategory.value;
+            const priority = taskPriority.value;
+            const date = taskDate.value;
+            const time = taskTime.value;
+            
+            // Create a combined datetime string
+            const dateTime = new Date(`${date}T${time}`);
+            
+            const newTask = {
+                id: Date.now(),
+                text: text,
+                category: category,
+                priority: priority,
+                date: date,
+                time: time,
+                datetime: dateTime.toISOString(),
+                completed: false,
+                createdAt: new Date().toISOString()
+            };
+            
+            tasks.unshift(newTask);
+            saveTasks();
+            renderTasks();
+            updateStats();
+            
+            // Clear input
+            taskInput.value = '';
+            taskInput.focus();
+            
+            // Show success animation
+            addBtn.innerHTML = '<i class="fas fa-check"></i> Added!';
+            setTimeout(() => {
+                addBtn.innerHTML = '<i class="fas fa-plus"></i> Add Task';
+            }, 1000);
+        }
+
+        // Open edit modal
+        function openEditModal(taskId) {
+            const task = tasks.find(task => task.id === taskId);
+            if (!task) return;
+            
+            currentEditTaskId = taskId;
+            
+            // Populate edit form with task data
+            editTaskInput.value = task.text;
+            editTaskCategory.value = task.category;
+            editTaskPriority.value = task.priority;
+            editTaskDate.value = task.date;
+            editTaskTime.value = task.time;
+            
+            editModal.style.display = 'flex';
+        }
+
+        // Close edit modal
+        function closeEditModal() {
+            editModal.style.display = 'none';
+            currentEditTaskId = null;
+        }
+
+        // Save task edits
+        function saveTaskEdit() {
+            if (!currentEditTaskId) return;
+            
+            const text = editTaskInput.value.trim();
+            if (text === '') {
+                alert('Please enter a task description!');
+                return;
+            }
+            
+            tasks = tasks.map(task => {
+                if (task.id === currentEditTaskId) {
+                    const dateTime = new Date(`${editTaskDate.value}T${editTaskTime.value}`);
+                    return {
+                        ...task,
+                        text: text,
+                        category: editTaskCategory.value,
+                        priority: editTaskPriority.value,
+                        date: editTaskDate.value,
+                        time: editTaskTime.value,
+                        datetime: dateTime.toISOString()
+                    };
+                }
+                return task;
+            });
+            
+            saveTasks();
+            renderTasks();
+            updateStats();
+            closeEditModal();
+        }
+
+        // Toggle task completion
+        function toggleTask(id) {
+            tasks = tasks.map(task => {
+                if (task.id === id) {
+                    return { ...task, completed: !task.completed };
+                }
+                return task;
+            });
+            
+            saveTasks();
+            renderTasks();
+            updateStats();
+        }
+
+        // Delete a task
+        function deleteTask(id) {
+            if (confirm('Are you sure you want to delete this task?')) {
+                tasks = tasks.filter(task => task.id !== id);
+                saveTasks();
+                renderTasks();
+                updateStats();
+            }
+        }
+
+        // Save tasks to localStorage
+        function saveTasks() {
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+        }
+
+        // Format date for display
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', { 
+                weekday: 'short', 
+                month: 'short', 
+                day: 'numeric'
+            });
+        }
+
+        // Format time for display
+        function formatTime(timeString) {
+            const time = new Date(`2000-01-01T${timeString}`);
+            return time.toLocaleTimeString('en-US', { 
+                hour: 'numeric', 
+                minute: '2-digit',
+                hour12: true 
+            });
+        }
+
+        // Format full datetime for tooltip
+        function formatFullDateTime(dateString, timeString) {
+            const dateTime = new Date(`${dateString}T${timeString}`);
+            return dateTime.toLocaleString('en-US', { 
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: 'numeric',
+                minute: '2-digit',
+                hour12: true 
+            });
+        }
+
+        // Check if a task is overdue
+        function isOverdue(task) {
+            if (task.completed) return false;
+            
+            const now = new Date();
+            const taskDateTime = new Date(task.datetime);
+            return taskDateTime < now;
+        }
+
+        // Get category info
+        function getCategoryInfo(category) {
+            const categoryNames = {
+                personal: 'Personal',
+                work: 'Work',
+                shopping: 'Shopping',
+                health: 'Health',
+                education: 'Education',
+                other: 'Other'
+            };
+            
+            const categoryIcons = {
+                personal: '📝',
+                work: '💼',
+                shopping: '🛒',
+                health: '🏥',
+                education: '📚',
+                other: '🔮'
+            };
+            
+            return {
+                name: categoryNames[category] || 'Other',
+                icon: categoryIcons[category] || '🔮'
+            };
+        }
+
+        // Get priority info
+        function getPriorityInfo(priority) {
+            const priorityNames = {
+                low: 'Low',
+                medium: 'Medium',
+                high: 'High'
+            };
+            
+            const priorityIcons = {
+                low: '📉',
+                medium: '📊',
+                high: '📈'
+            };
+            
+            return {
+                name: priorityNames[priority] || 'Medium',
+                icon: priorityIcons[priority] || '📊'
+            };
+        }
+
+        // Render tasks based on current filter
+        function renderTasks() {
+            // Filter tasks
+            let filteredTasks = tasks;
+            
+            if (currentFilter === 'pending') {
+                filteredTasks = tasks.filter(task => !task.completed);
+            } else if (currentFilter === 'completed') {
+                filteredTasks = tasks.filter(task => task.completed);
+            } else if (currentFilter === 'today') {
+                const today = new Date().toDateString();
+                filteredTasks = tasks.filter(task => {
+                    const taskDate = new Date(task.datetime).toDateString();
+                    return taskDate === today;
+                });
+            } else if (currentFilter === 'overdue') {
+                filteredTasks = tasks.filter(task => isOverdue(task));
+            } else if (currentFilter === 'high') {
+                filteredTasks = tasks.filter(task => task.priority === 'high');
+            }
+            
+            // Show/hide empty state
+            if (filteredTasks.length === 0) {
+                emptyState.style.display = 'block';
+                tasksContainer.innerHTML = '';
+                tasksContainer.appendChild(emptyState);
+            } else {
+                emptyState.style.display = 'none';
+                
+                // Render tasks
+                tasksContainer.innerHTML = '';
+                filteredTasks.forEach(task => {
+                    const categoryInfo = getCategoryInfo(task.category);
+                    const priorityInfo = getPriorityInfo(task.priority);
+                    const fullDateTime = formatFullDateTime(task.date, task.time);
+                    const taskElement = document.createElement('div');
+                    taskElement.className = `task-item ${task.completed ? 'completed' : ''} ${isOverdue(task) ? 'overdue' : ''}`;
+                    
+                    taskElement.innerHTML = `
+                        <input type="checkbox" class="task-checkbox" ${task.completed ? 'checked' : ''}>
+                        <div class="task-content">
+                            <div class="task-text">${task.text}</div>
+                            <div class="task-meta">
+                                <span class="task-category ${task.category}">
+                                    ${categoryInfo.icon} ${categoryInfo.name}
+                                </span>
+                                <span class="task-priority ${task.priority}">
+                                    ${priorityInfo.icon} ${priorityInfo.name}
+                                </span>
+                                <span class="task-datetime">
+                                    <i class="far fa-calendar"></i> ${formatDate(task.datetime)}
+                                    <span class="datetime-tooltip">${fullDateTime}</span>
+                                </span>
+                                <span class="task-datetime">
+                                    <i class="far fa-clock"></i> ${formatTime(task.time)}
+                                </span>
+                                ${isOverdue(task) && !task.completed ? 
+                                    '<span style="color: var(--priority-high);"><i class="fas fa-exclamation-circle"></i> Overdue</span>' : ''}
+                            </div>
+                        </div>
+                        <div class="task-actions">
+                            <button class="edit-btn" title="Edit task"><i class="fas fa-edit"></i></button>
+                            <button class="delete-btn" title="Delete task"><i class="fas fa-trash"></i></button>
+                        </div>
+                    `;
+                    
+                    // Add event listeners to the task
+                    const checkbox = taskElement.querySelector('.task-checkbox');
+                    const editBtn = taskElement.querySelector('.edit-btn');
+                    const deleteBtn = taskElement.querySelector('.delete-btn');
+                    
+                    checkbox.addEventListener('change', () => toggleTask(task.id));
+                    editBtn.addEventListener('click', () => openEditModal(task.id));
+                    deleteBtn.addEventListener('click', () => deleteTask(task.id));
+                    
+                    tasksContainer.appendChild(taskElement);
+                });
+            }
+        }
+
+        // Update statistics
+        function updateStats() {
+            const total = tasks.length;
+            const completed = tasks.filter(task => task.completed).length;
+            const pending = total - completed;
+            
+            totalTasksEl.textContent = total;
+            completedTasksEl.textContent = completed;
+            pendingTasksEl.textContent = pending;
+        }
+
+        // Initialize the app when DOM is loaded
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
